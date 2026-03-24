@@ -1,0 +1,1292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gawa Web Solutions</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #00008a;
+      --primary-foreground: #ffffff;
+      --primary-hover: #020061;
+      --primary-dark: #00011a;
+      --primary-light: #e7e7f3;
+      --background: #fdfcfc;
+      --foreground: #261d30;
+      --radius: 0.75rem;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: var(--background);
+      color: var(--foreground);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── Marquee ─── */
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .marquee-track {
+      display: flex;
+      width: max-content;
+      animation: marquee 22s linear infinite;
+    }
+    .marquee-track:hover { animation-play-state: paused; }
+
+    /* ─── Service tab highlight ─── */
+    .service-tab.active {
+      background-color: var(--primary);
+      color: #fff;
+    }
+    .service-tab.active .tab-icon {
+      background-color: rgba(255,255,255,0.15);
+      color: #fff;
+    }
+    .service-tab:not(.active):hover {
+      background-color: var(--primary-light);
+    }
+
+    /* ─── Stat counter fade-in ─── */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .fade-up { animation: fadeUp 0.6s cubic-bezier(.22,.68,0,1.2) both; }
+
+    /* ─── Button styles ─── */
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--primary-foreground);
+      border-radius: var(--radius);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: background-color 0.2s ease, transform 0.15s ease, box-shadow 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+      transform: translateY(-1px);
+      box-shadow: 0 8px 24px rgba(0,0,138,0.3);
+    }
+    .btn-primary:active { transform: translateY(0); }
+    .btn-primary:focus-visible {
+      outline: 3px solid rgba(0,0,138,0.5);
+      outline-offset: 2px;
+    }
+
+    .btn-outline {
+      border: 2px solid rgba(255,255,255,0.35);
+      color: #fff;
+      border-radius: var(--radius);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-outline:hover {
+      border-color: rgba(255,255,255,0.7);
+      background-color: rgba(255,255,255,0.08);
+      transform: translateY(-1px);
+    }
+    .btn-outline:active { transform: translateY(0); }
+    .btn-outline:focus-visible {
+      outline: 3px solid rgba(255,255,255,0.4);
+      outline-offset: 2px;
+    }
+
+    .btn-outline-dark {
+      border: 2px solid var(--primary);
+      color: var(--primary);
+      border-radius: var(--radius);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      transition: background-color 0.2s ease, color 0.2s ease, transform 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-outline-dark:hover {
+      background-color: var(--primary);
+      color: #fff;
+      transform: translateY(-1px);
+    }
+    .btn-outline-dark:active { transform: translateY(0); }
+    .btn-outline-dark:focus-visible {
+      outline: 3px solid rgba(0,0,138,0.4);
+      outline-offset: 2px;
+    }
+
+    /* ─── Nav link hover ─── */
+    .nav-link {
+      position: relative;
+      color: rgba(255,255,255,0.75);
+      font-weight: 500;
+      font-size: 0.9rem;
+      letter-spacing: 0.01em;
+      transition: color 0.2s ease;
+      text-decoration: none;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      bottom: -3px; left: 0;
+      width: 0; height: 2px;
+      background: var(--primary);
+      transition: width 0.25s cubic-bezier(.22,.68,0,1.2);
+    }
+    .nav-link:hover { color: #fff; }
+    .nav-link:hover::after { width: 100%; }
+    .nav-link:focus-visible { outline: 2px solid rgba(255,255,255,0.5); border-radius: 4px; }
+
+    /* Card hover lift */
+    .card-lift {
+      transition: transform 0.25s cubic-bezier(.22,.68,0,1.2), box-shadow 0.25s ease;
+    }
+    .card-lift:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 16px 40px rgba(0,0,138,0.12), 0 4px 12px rgba(0,0,138,0.08);
+    }
+
+    /* ─── Smooth scroll ─── */
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 64px;
+    }
+
+    /* ─── Custom cursor (pointer devices only) ─── */
+    @media (pointer: fine) {
+      * { cursor: none !important; }
+      #cursor-dot {
+        position: fixed; pointer-events: none; z-index: 9999;
+        width: 8px; height: 8px;
+        background: var(--primary);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        will-change: transform;
+        transition: width 0.2s ease, height 0.2s ease, background-color 0.2s ease;
+      }
+      #cursor-ring {
+        position: fixed; pointer-events: none; z-index: 9998;
+        width: 38px; height: 38px;
+        border: 1.5px solid rgba(0,0,138,0.5);
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        will-change: transform;
+        transition: width 0.3s ease, height 0.3s ease, border-color 0.3s ease, opacity 0.3s ease;
+      }
+      body.cursor-hover #cursor-dot {
+        width: 14px; height: 14px;
+        background: #6b7fff;
+      }
+      body.cursor-hover #cursor-ring {
+        width: 60px; height: 60px;
+        border-color: rgba(107,119,255,0.25);
+      }
+    }
+
+    /* ─── Scroll reveal ─── */
+    [data-reveal] {
+      opacity: 0;
+      transition: opacity 0.75s cubic-bezier(.22,.68,0,1.2),
+                  transform 0.75s cubic-bezier(.22,.68,0,1.2);
+    }
+    [data-reveal="fade-up"]    { transform: translateY(40px); }
+    [data-reveal="fade-left"]  { transform: translateX(-48px); }
+    [data-reveal="fade-right"] { transform: translateX(48px); }
+    [data-reveal="scale"]      { transform: scale(0.88) translateY(20px); }
+    [data-reveal].revealed     { opacity: 1; transform: none; }
+
+    /* ─── Animated background blobs ─── */
+    @keyframes blobDrift1 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      25%       { transform: translate(50px, -35px) scale(1.07); }
+      50%       { transform: translate(15px, 50px) scale(0.94); }
+      75%       { transform: translate(-40px, 15px) scale(1.04); }
+    }
+    @keyframes blobDrift2 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      33%       { transform: translate(-60px, 35px) scale(1.09); }
+      66%       { transform: translate(35px, -25px) scale(0.92); }
+    }
+    @keyframes blobDrift3 {
+      0%, 100% { transform: translate(0px, 0px) scale(1); }
+      50%       { transform: translate(25px, -50px) scale(1.12); }
+    }
+    .bg-blob {
+      position: absolute; pointer-events: none;
+      border-radius: 50%; filter: blur(90px);
+    }
+    .bg-blob-1 { animation: blobDrift1 20s ease-in-out infinite; }
+    .bg-blob-2 { animation: blobDrift2 25s ease-in-out infinite; }
+    .bg-blob-3 { animation: blobDrift3 16s ease-in-out infinite; }
+
+    /* ─── Mobile menu ─── */
+    #mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.35s cubic-bezier(.22,.68,0,1.2), opacity 0.25s ease;
+      opacity: 0;
+    }
+    #mobile-menu.open {
+      max-height: 400px;
+      opacity: 1;
+    }
+
+    /* Mobile nav links */
+    .mobile-nav-link {
+      display: block;
+      padding: 14px 24px;
+      color: rgba(255,255,255,0.75);
+      font-weight: 500;
+      font-size: 1rem;
+      letter-spacing: 0.01em;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+    .mobile-nav-link:hover,
+    .mobile-nav-link:focus-visible {
+      color: #fff;
+      background-color: rgba(255,255,255,0.04);
+    }
+    .mobile-nav-link:focus-visible { outline: 2px solid rgba(255,255,255,0.4); }
+
+    /* Hamburger icon morph */
+    #hamburger-icon,
+    #close-icon { transition: opacity 0.2s ease, transform 0.2s ease; }
+    #hamburger-icon.hidden-icon { opacity: 0; transform: rotate(90deg); pointer-events: none; position: absolute; }
+    #close-icon.hidden-icon    { opacity: 0; transform: rotate(-90deg); pointer-events: none; position: absolute; }
+  </style>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#00008a',
+            'primary-hover': '#020061',
+            'primary-dark': '#00011a',
+            'primary-light': '#e7e7f3',
+          },
+          fontFamily: {
+            sans: ['Montserrat', 'sans-serif'],
+          },
+          letterSpacing: {
+            tight: '-0.03em',
+          },
+          lineHeight: {
+            relaxed: '1.7',
+          },
+        }
+      }
+    }
+  </script>
+</head>
+<body>
+
+<!-- Custom cursor elements -->
+<div id="cursor-dot"></div>
+<div id="cursor-ring"></div>
+
+<!-- ═══════════════════════════════════════════════
+     1. NAVBAR
+══════════════════════════════════════════════════ -->
+<header style="background-color: var(--primary-dark);" class="sticky top-0 z-50">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 flex items-center justify-between h-16">
+
+    <!-- Logo -->
+    <a href="#" class="flex items-center gap-2 focus-visible:outline-2 focus-visible:outline-white rounded">
+      <div style="background-color: var(--primary); border-radius: 6px;"
+           class="w-8 h-8 flex items-center justify-center">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+          <path d="M3 15 L9 3 L15 15" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5.5 10.5 H12.5" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="text-white font-bold text-lg tracking-tight">Gawa</span>
+    </a>
+
+    <!-- Nav links (desktop) -->
+    <nav class="hidden md:flex items-center gap-8">
+      <a href="#" class="nav-link">Home</a>
+      <a href="#about" class="nav-link">About</a>
+      <a href="#services" class="nav-link">Services</a>
+      <a href="#portfolio" class="nav-link">Portfolio</a>
+      <a href="#contact" class="nav-link">Contact</a>
+    </nav>
+
+    <!-- CTA -->
+    <a href="#contact" class="btn-primary px-5 py-2.5 text-sm hidden md:inline-flex">
+      Get Started
+      <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+        <path d="M2 7h10M8 4l4 3-4 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+
+    <!-- Hamburger (mobile) -->
+    <button id="hamburger-btn"
+            class="md:hidden text-white p-2 rounded relative w-9 h-9 flex items-center justify-center focus-visible:outline-2 focus-visible:outline-white"
+            aria-label="Open menu" aria-expanded="false" aria-controls="mobile-menu">
+      <!-- Hamburger icon -->
+      <svg id="hamburger-icon" width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <path d="M3 6h16M3 11h16M3 16h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <!-- Close icon -->
+      <svg id="close-icon" class="hidden-icon" width="22" height="22" viewBox="0 0 22 22" fill="none">
+        <path d="M5 5l12 12M17 5L5 17" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Mobile menu -->
+  <div id="mobile-menu" style="background-color: var(--primary-dark); border-top: 1px solid rgba(255,255,255,0.06);">
+    <nav>
+      <a href="#"       class="mobile-nav-link" data-mobile-link>Home</a>
+      <a href="#about"  class="mobile-nav-link" data-mobile-link>About</a>
+      <a href="#services" class="mobile-nav-link" data-mobile-link>Services</a>
+      <a href="#portfolio" class="mobile-nav-link" data-mobile-link>Portfolio</a>
+      <a href="#contact" class="mobile-nav-link" data-mobile-link>Contact</a>
+    </nav>
+    <div class="px-6 py-5">
+      <a href="#contact" class="btn-primary w-full justify-center py-3 text-sm" data-mobile-link>
+        Get Started
+        <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+          <path d="M2 7h10M8 4l4 3-4 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+
+<!-- ═══════════════════════════════════════════════
+     2. HERO
+══════════════════════════════════════════════════ -->
+<section id="hero-section" style="background-color: var(--primary-dark);" class="relative overflow-hidden">
+
+  <!-- Particle canvas -->
+  <canvas id="hero-canvas" class="absolute inset-0 w-full h-full pointer-events-none" style="z-index:0;"></canvas>
+
+  <!-- Animated background blobs -->
+  <div class="bg-blob bg-blob-1" style="width:600px;height:600px;background:rgba(0,0,138,0.22);top:-100px;left:-100px;"></div>
+  <div class="bg-blob bg-blob-2" style="width:500px;height:500px;background:rgba(107,119,255,0.12);top:100px;right:-80px;"></div>
+  <div class="bg-blob bg-blob-3" style="width:350px;height:350px;background:rgba(0,1,26,0.6);bottom:0px;left:30%;"></div>
+
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 pt-20 pb-12 relative" style="z-index:1;">
+    <div class="grid lg:grid-cols-2 gap-12 items-center">
+
+      <!-- Left: text -->
+      <div class="space-y-6">
+        <!-- Tag pill -->
+        <div data-reveal="fade-up" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-xs font-semibold uppercase tracking-widest"
+             style="background-color: rgba(0,0,138,0.3); color: #a5b4fc; border: 1px solid rgba(0,0,138,0.5);">
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-400 inline-block"></span>
+          Creative Agency
+        </div>
+
+        <!-- Headline -->
+        <h1 data-reveal="fade-up" style="transition-delay:0.1s; letter-spacing: -0.03em;"
+            class="text-4xl lg:text-5xl xl:text-6xl font-bold text-white leading-tight">
+          Empowering Brands<br/>
+          Through Creative<br/>
+          <span style="color: #6b7fff;">Solutions</span>
+        </h1>
+
+        <!-- Body -->
+        <p data-reveal="fade-up" style="transition-delay:0.2s; line-height: 1.7;"
+           class="text-base text-white/60 max-w-md">
+          We craft compelling digital experiences that elevate your brand, drive meaningful engagement, and deliver measurable results for your business.
+        </p>
+
+        <!-- CTAs -->
+        <div data-reveal="fade-up" style="transition-delay:0.3s;" class="flex flex-wrap gap-4 pt-2">
+          <a href="#contact" class="btn-primary px-6 py-3 text-sm">
+            Start a Project
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M2 7h10M8 4l4 3-4 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href="#portfolio" class="btn-outline px-6 py-3 text-sm">
+            View Our Work
+          </a>
+        </div>
+      </div>
+
+      <!-- Right: image + badge -->
+      <div data-reveal="fade-left" style="transition-delay:0.15s;"
+           class="relative flex justify-center lg:justify-end mt-8 lg:mt-0">
+        <div id="hero-img-wrap" class="relative w-full sm:w-80 lg:w-96 max-w-sm px-8 sm:px-0 pb-6"
+             style="will-change: transform;">
+          <!-- Image container -->
+          <div class="relative rounded-2xl overflow-hidden"
+               style="box-shadow: 0 32px 64px rgba(0,0,0,0.5), 0 0 0 1px rgba(255,255,255,0.06);">
+            <img src="https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?w=600&q=80&auto=format&fit=crop"
+                 alt="Professional marketing expert"
+                 class="w-full object-cover" style="height: 360px; object-position: center top;" />
+            <div class="absolute inset-0"
+                 style="background: linear-gradient(to top, rgba(0,1,26,0.7) 0%, transparent 55%);"></div>
+          </div>
+
+          <!-- Experience badge -->
+          <div class="absolute bottom-0 left-4 sm:-bottom-4 sm:-left-6 rounded-xl px-5 py-3 z-10"
+               style="background-color: var(--primary);
+                      box-shadow: 0 12px 32px rgba(0,0,138,0.4), 0 0 0 1px rgba(255,255,255,0.1);">
+            <div class="text-2xl font-bold text-white leading-none">10+</div>
+            <div class="text-xs text-white/70 font-medium mt-0.5">Years of Excellence</div>
+          </div>
+
+          <!-- Decorative dot grid -->
+          <div class="absolute -top-6 -right-6 w-24 h-24 opacity-20 hidden sm:block"
+               style="background-image: radial-gradient(circle, #6b7fff 1px, transparent 1px);
+                      background-size: 10px 10px;"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats row -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mt-20 pt-10"
+         style="border-top: 1px solid rgba(255,255,255,0.08);">
+      <div data-reveal="fade-up" style="transition-delay:0s;">
+        <div class="text-3xl font-bold text-white" style="letter-spacing: -0.03em;">2000+</div>
+        <div class="text-sm text-white/50 mt-1 font-medium">Projects Completed</div>
+      </div>
+      <div data-reveal="fade-up" style="transition-delay:0.1s;">
+        <div class="text-3xl font-bold text-white" style="letter-spacing: -0.03em;">10+</div>
+        <div class="text-sm text-white/50 mt-1 font-medium">Expert Team</div>
+      </div>
+      <div data-reveal="fade-up" style="transition-delay:0.2s;">
+        <div class="text-3xl font-bold text-white" style="letter-spacing: -0.03em;">800+</div>
+        <div class="text-sm text-white/50 mt-1 font-medium">Happy Clients</div>
+      </div>
+      <div data-reveal="fade-up" style="transition-delay:0.3s;">
+        <div class="text-3xl font-bold text-white" style="letter-spacing: -0.03em;">150M+</div>
+        <div class="text-sm text-white/50 mt-1 font-medium">People Reached</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     3. TURNING IDEAS INTO MASTERPIECES
+══════════════════════════════════════════════════ -->
+<section id="about" style="background-color: var(--background);" class="py-24">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+      <!-- Left: text -->
+      <div class="space-y-6">
+        <div data-reveal="fade-up" class="text-xs font-semibold uppercase tracking-widest"
+             style="color: var(--primary);">Our Approach</div>
+        <h2 data-reveal="fade-up" style="transition-delay:0.1s; letter-spacing: -0.03em; color: var(--foreground);"
+            class="text-3xl lg:text-4xl font-bold">
+          Turning Ideas Into<br/>Masterpieces
+        </h2>
+        <p data-reveal="fade-up" style="transition-delay:0.2s; line-height: 1.7; color: rgba(38,29,48,0.65);"
+           class="text-base">
+          We blend strategic thinking with bold creativity to craft digital experiences that don't just look great — they perform. Every pixel, every word, every interaction is intentional.
+        </p>
+        <p data-reveal="fade-up" style="transition-delay:0.25s; line-height: 1.7; color: rgba(38,29,48,0.65);"
+           class="text-base">
+          From brand identity to full-scale digital campaigns, our team of specialists brings your vision to life with precision and passion.
+        </p>
+        <a data-reveal="fade-up" style="transition-delay:0.35s;" href="#services" class="btn-outline-dark px-6 py-3 text-sm">
+          Explore Services
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 7h10M8 4l4 3-4 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </a>
+      </div>
+
+      <!-- Right: image + card -->
+      <div data-reveal="fade-right" style="transition-delay:0.1s;" class="relative pb-12 sm:pb-10 sm:pl-8">
+        <div class="rounded-2xl overflow-hidden"
+             style="box-shadow: 0 24px 64px rgba(0,0,138,0.12), 0 0 0 1px rgba(0,0,138,0.06);">
+          <img src="https://images.unsplash.com/photo-1522071820081-009f0129c71c?w=800&q=80&auto=format&fit=crop"
+               alt="Creative team collaboration"
+               class="w-full object-cover" style="height: 340px;" />
+          <div class="absolute inset-0 rounded-2xl"
+               style="background: linear-gradient(to top, rgba(0,1,26,0.5) 0%, transparent 60%);"></div>
+        </div>
+
+        <!-- Overlay card -->
+        <div class="absolute bottom-0 left-0 sm:-bottom-6 sm:-left-6 rounded-xl p-4 sm:p-5 z-10"
+             style="background-color: var(--primary-dark);
+                    box-shadow: 0 16px 40px rgba(0,0,0,0.35), 0 0 0 1px rgba(255,255,255,0.06);
+                    min-width: 180px;">
+          <div class="text-xs font-semibold uppercase tracking-widest text-blue-400 mb-2">Transformative</div>
+          <div class="text-2xl font-bold text-white" style="letter-spacing: -0.02em;">+320%</div>
+          <div class="text-xs text-white/50 mt-1">Average Client Growth</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     4. SERVICES (list + image)
+══════════════════════════════════════════════════ -->
+<section id="services" class="py-24" style="background-color: var(--primary-light);">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8">
+
+    <!-- Section header -->
+    <div class="mb-12">
+      <div data-reveal="fade-up" class="text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--primary);">
+        What We Do
+      </div>
+      <h2 data-reveal="fade-up" style="transition-delay:0.1s; letter-spacing: -0.03em; color: var(--foreground);"
+          class="text-3xl lg:text-4xl font-bold">
+        Our Services
+      </h2>
+    </div>
+
+    <div class="grid lg:grid-cols-5 gap-8 items-start">
+
+      <!-- Left: service list -->
+      <div class="lg:col-span-2 space-y-2 grid sm:grid-cols-2 lg:grid-cols-1 sm:gap-2 lg:gap-0 lg:space-y-2 sm:space-y-0" id="service-tabs">
+
+        <button onclick="setTab(this, 'web-design')"
+                class="service-tab active w-full text-left rounded-xl px-4 py-4 flex items-center gap-4 transition-all duration-200">
+          <div class="tab-icon w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+               style="background-color: rgba(0,0,138,0.15);">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <rect x="2" y="3" width="14" height="12" rx="1.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M2 7h14" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="5" cy="5" r="0.8" fill="currentColor"/>
+              <circle cx="7.5" cy="5" r="0.8" fill="currentColor"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-semibold text-sm">Web Design</div>
+            <div class="text-xs opacity-60 mt-0.5">Pixel-perfect UI/UX</div>
+          </div>
+        </button>
+
+        <button onclick="setTab(this, 'web-dev')"
+                class="service-tab w-full text-left rounded-xl px-4 py-4 flex items-center gap-4 transition-all duration-200"
+                style="color: var(--foreground);">
+          <div class="tab-icon w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+               style="background-color: rgba(0,0,138,0.08);">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M6 5L2 9l4 4M12 5l4 4-4 4M10 3l-2 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-semibold text-sm">Web Development</div>
+            <div class="text-xs opacity-60 mt-0.5">Clean, scalable code</div>
+          </div>
+        </button>
+
+        <button onclick="setTab(this, 'ui-design')"
+                class="service-tab w-full text-left rounded-xl px-4 py-4 flex items-center gap-4 transition-all duration-200"
+                style="color: var(--foreground);">
+          <div class="tab-icon w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+               style="background-color: rgba(0,0,138,0.08);">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <circle cx="9" cy="9" r="7" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M9 5v4l3 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-semibold text-sm">UI Design</div>
+            <div class="text-xs opacity-60 mt-0.5">Intuitive interfaces</div>
+          </div>
+        </button>
+
+        <button onclick="setTab(this, 'social')"
+                class="service-tab w-full text-left rounded-xl px-4 py-4 flex items-center gap-4 transition-all duration-200"
+                style="color: var(--foreground);">
+          <div class="tab-icon w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+               style="background-color: rgba(0,0,138,0.08);">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <circle cx="14" cy="4" r="2" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="14" cy="14" r="2" stroke="currentColor" stroke-width="1.6"/>
+              <circle cx="4" cy="9" r="2" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M6 8.2L12 5M6 9.8L12 13" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-semibold text-sm">Social Media</div>
+            <div class="text-xs opacity-60 mt-0.5">Content that converts</div>
+          </div>
+        </button>
+
+        <button onclick="setTab(this, 'branding')"
+                class="service-tab w-full text-left rounded-xl px-4 py-4 flex items-center gap-4 transition-all duration-200"
+                style="color: var(--foreground);">
+          <div class="tab-icon w-10 h-10 rounded-lg flex items-center justify-center flex-shrink-0"
+               style="background-color: rgba(0,0,138,0.08);">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M9 2L11.2 7.2L17 7.6L12.8 11.4L14.2 17L9 14L3.8 17L5.2 11.4L1 7.6L6.8 7.2L9 2Z"
+                    stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <div class="font-semibold text-sm">Branding</div>
+            <div class="text-xs opacity-60 mt-0.5">Identity that stands out</div>
+          </div>
+        </button>
+
+      </div>
+
+      <!-- Right: service image -->
+      <div class="lg:col-span-3">
+        <div class="rounded-2xl overflow-hidden"
+             style="box-shadow: 0 24px 64px rgba(0,0,138,0.15);">
+          <img id="service-img"
+               src="https://images.unsplash.com/photo-1613909207039-6b173b755cc1?w=800&q=80&auto=format&fit=crop"
+               alt="Service preview"
+               class="w-full object-cover" style="height: 400px; object-fit: cover;" />
+        </div>
+
+        <!-- Service description -->
+        <div id="service-desc" class="mt-6 p-6 rounded-xl" style="background-color: white; box-shadow: 0 4px 16px rgba(0,0,138,0.06);">
+          <h3 class="font-bold text-lg mb-2" style="color: var(--foreground);">Web Design</h3>
+          <p style="color: rgba(38,29,48,0.65); line-height: 1.7; font-size: 0.9rem;">
+            We create stunning, responsive web designs that captivate your audience from the first click. Our design process is rooted in strategy — every layout, color, and interaction serves your business goals.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     5. MARQUEE TICKER
+══════════════════════════════════════════════════ -->
+<section style="background-color: var(--primary-dark);" class="py-6 overflow-hidden">
+  <div class="marquee-track">
+    <!-- repeat twice for seamless loop -->
+    <div class="flex items-center gap-0 whitespace-nowrap">
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Innovate</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold px-10" style="color: #6b7fff; letter-spacing: -0.02em;">Inspire</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Create</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Innovate</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold px-10" style="color: #6b7fff; letter-spacing: -0.02em;">Inspire</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Create</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Innovate</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold px-10" style="color: #6b7fff; letter-spacing: -0.02em;">Inspire</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Create</span>
+      <span class="text-white/30 text-3xl">•</span>
+    </div>
+    <div class="flex items-center gap-0 whitespace-nowrap">
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Innovate</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold px-10" style="color: #6b7fff; letter-spacing: -0.02em;">Inspire</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Create</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Innovate</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold px-10" style="color: #6b7fff; letter-spacing: -0.02em;">Inspire</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Create</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Innovate</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold px-10" style="color: #6b7fff; letter-spacing: -0.02em;">Inspire</span>
+      <span class="text-white/30 text-3xl">•</span>
+      <span class="text-3xl font-bold text-white px-10" style="letter-spacing: -0.02em;">Create</span>
+      <span class="text-white/30 text-3xl">•</span>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     6. SERVICE CARDS GRID
+══════════════════════════════════════════════════ -->
+<section id="portfolio" style="background-color: var(--background);" class="py-24">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8">
+
+    <div class="text-center mb-14">
+      <div data-reveal="fade-up" class="text-xs font-semibold uppercase tracking-widest mb-3" style="color: var(--primary);">
+        Why Choose Us
+      </div>
+      <h2 data-reveal="fade-up" style="transition-delay:0.1s; letter-spacing: -0.03em; color: var(--foreground);"
+          class="text-3xl lg:text-4xl font-bold">
+        Everything Your Brand Needs
+      </h2>
+      <p data-reveal="fade-up" style="transition-delay:0.2s; color: rgba(38,29,48,0.6); line-height: 1.7;"
+         class="mt-4 text-base max-w-xl mx-auto">
+        From strategy to execution, we offer a full suite of digital services designed to grow your brand.
+      </p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+
+      <!-- Card 1 -->
+      <div data-reveal="scale" style="transition-delay:0s;" class="card-lift rounded-2xl p-6" style="background-color: var(--primary-light);">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+             style="background-color: var(--primary);">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="2" y="4" width="18" height="14" rx="2" stroke="white" stroke-width="1.8"/>
+            <path d="M2 9h18" stroke="white" stroke-width="1.8"/>
+            <circle cx="6" cy="6.5" r="1" fill="white"/>
+            <circle cx="9" cy="6.5" r="1" fill="white"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-base mb-2" style="color: var(--foreground);">Web Design</h3>
+        <p class="text-sm" style="color: rgba(38,29,48,0.65); line-height: 1.7;">
+          Beautiful, responsive websites that turn visitors into customers.
+        </p>
+      </div>
+
+      <!-- Card 2 -->
+      <div data-reveal="scale" style="transition-delay:0.08s;" class="card-lift rounded-2xl p-6" style="background-color: var(--primary-light);">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+             style="background-color: var(--primary);">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M7 6L3 11L7 16M15 6L19 11L15 16M12 4L10 18" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-base mb-2" style="color: var(--foreground);">Web Development</h3>
+        <p class="text-sm" style="color: rgba(38,29,48,0.65); line-height: 1.7;">
+          Fast, secure, and scalable web applications built for performance.
+        </p>
+      </div>
+
+      <!-- Card 3 -->
+      <div data-reveal="scale" style="transition-delay:0.16s;" class="card-lift rounded-2xl p-6" style="background-color: var(--primary-light);">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+             style="background-color: var(--primary);">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <rect x="3" y="3" width="7" height="7" rx="1.5" stroke="white" stroke-width="1.8"/>
+            <rect x="12" y="3" width="7" height="7" rx="1.5" stroke="white" stroke-width="1.8"/>
+            <rect x="3" y="12" width="7" height="7" rx="1.5" stroke="white" stroke-width="1.8"/>
+            <rect x="12" y="12" width="7" height="7" rx="1.5" stroke="white" stroke-width="1.8"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-base mb-2" style="color: var(--foreground);">UI Design</h3>
+        <p class="text-sm" style="color: rgba(38,29,48,0.65); line-height: 1.7;">
+          Intuitive interfaces that delight users and drive engagement.
+        </p>
+      </div>
+
+      <!-- Card 4 -->
+      <div data-reveal="scale" style="transition-delay:0.04s;" class="card-lift rounded-2xl p-6" style="background-color: var(--primary-light);">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+             style="background-color: var(--primary);">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <circle cx="17" cy="5" r="2.5" stroke="white" stroke-width="1.8"/>
+            <circle cx="17" cy="17" r="2.5" stroke="white" stroke-width="1.8"/>
+            <circle cx="5" cy="11" r="2.5" stroke="white" stroke-width="1.8"/>
+            <path d="M7.5 10L14.5 6.2M7.5 12L14.5 15.8" stroke="white" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-base mb-2" style="color: var(--foreground);">Social Media</h3>
+        <p class="text-sm" style="color: rgba(38,29,48,0.65); line-height: 1.7;">
+          Strategic content that builds community and drives real conversions.
+        </p>
+      </div>
+
+      <!-- Card 5 -->
+      <div data-reveal="scale" style="transition-delay:0.12s;" class="card-lift rounded-2xl p-6" style="background-color: var(--primary-light);">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+             style="background-color: var(--primary);">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M11 2L13.6 8.6L21 9.2L15.4 14L17.2 21L11 17.3L4.8 21L6.6 14L1 9.2L8.4 8.6L11 2Z"
+                  stroke="white" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-base mb-2" style="color: var(--foreground);">Branding</h3>
+        <p class="text-sm" style="color: rgba(38,29,48,0.65); line-height: 1.7;">
+          Distinctive brand identities that resonate and remain memorable.
+        </p>
+      </div>
+
+      <!-- Card 6 -->
+      <div data-reveal="scale" style="transition-delay:0.2s;" class="card-lift rounded-2xl p-6" style="background-color: var(--primary-light);">
+        <div class="w-12 h-12 rounded-xl flex items-center justify-center mb-4"
+             style="background-color: var(--primary);">
+          <svg width="22" height="22" viewBox="0 0 22 22" fill="none">
+            <path d="M3 17L8 12M11 9L16 4M8 12L11 9" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="17" cy="5" r="3" stroke="white" stroke-width="1.8"/>
+            <path d="M4 18L6 20" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3 class="font-bold text-base mb-2" style="color: var(--foreground);">SEO & Growth</h3>
+        <p class="text-sm" style="color: rgba(38,29,48,0.65); line-height: 1.7;">
+          Data-driven strategies that get you found and keep you ahead.
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     7. CONTACT CTA
+══════════════════════════════════════════════════ -->
+<section id="contact" style="background-color: var(--primary-dark);" class="py-24 relative overflow-hidden">
+
+  <!-- Animated blobs -->
+  <div class="bg-blob bg-blob-2" style="width:500px;height:500px;background:rgba(0,0,138,0.2);top:-50px;right:-100px;"></div>
+  <div class="bg-blob bg-blob-1" style="width:300px;height:300px;background:rgba(107,119,255,0.1);bottom:0;left:10%;"></div>
+
+  <div class="max-w-7xl mx-auto px-6 lg:px-8 relative" style="z-index:1;">
+    <div class="grid lg:grid-cols-2 gap-16 items-center">
+
+      <!-- Left: text + form -->
+      <div class="space-y-6">
+        <div data-reveal="fade-up" class="text-xs font-semibold uppercase tracking-widest" style="color: #6b7fff;">
+          Let's Work Together
+        </div>
+        <h2 data-reveal="fade-up" style="transition-delay:0.1s; letter-spacing: -0.03em;"
+            class="text-3xl lg:text-4xl font-bold text-white">
+          Get in Touch Today!
+        </h2>
+        <p data-reveal="fade-up" style="transition-delay:0.2s; line-height: 1.7;"
+           class="text-base text-white/60">
+          Ready to elevate your brand? Tell us about your project and we'll get back to you within 24 hours.
+        </p>
+
+        <form class="space-y-4" onsubmit="return false;">
+          <div class="grid sm:grid-cols-2 gap-4">
+            <input type="text" placeholder="Your Name"
+                   class="w-full rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all duration-200 focus:ring-2"
+                   style="background-color: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+                          color: white; --tw-ring-color: rgba(107,119,255,0.5);" />
+            <input type="email" placeholder="Email Address"
+                   class="w-full rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all duration-200 focus:ring-2"
+                   style="background-color: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+                          color: white; --tw-ring-color: rgba(107,119,255,0.5);" />
+          </div>
+          <input type="text" placeholder="Subject"
+                 class="w-full rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all duration-200 focus:ring-2"
+                 style="background-color: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+                        color: white; --tw-ring-color: rgba(107,119,255,0.5);" />
+          <textarea placeholder="Tell us about your project..." rows="4"
+                    class="w-full rounded-xl px-4 py-3 text-sm font-medium outline-none transition-all duration-200 focus:ring-2 resize-none"
+                    style="background-color: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.1);
+                           color: white; --tw-ring-color: rgba(107,119,255,0.5);"></textarea>
+          <button type="submit" class="btn-primary w-full py-3.5 text-sm justify-center">
+            Send Message
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M2 7h10M8 4l4 3-4 3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <!-- Right: image + info -->
+      <div data-reveal="fade-left" style="transition-delay:0.15s;" class="relative">
+        <div class="rounded-2xl overflow-hidden"
+             style="box-shadow: 0 32px 64px rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.06);">
+          <img src="https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=800&q=80&auto=format&fit=crop"
+               alt="Professional team ready to connect"
+               class="w-full object-cover" style="height: 360px; object-position: center center;" />
+          <div class="absolute inset-0"
+               style="background: linear-gradient(to top, rgba(0,1,26,0.8) 0%, transparent 50%);"></div>
+        </div>
+
+        <!-- Info cards -->
+        <div class="absolute bottom-6 left-6 right-6 grid grid-cols-2 gap-3">
+          <div class="rounded-xl p-3"
+               style="background-color: rgba(0,0,138,0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1);">
+            <div class="text-xs text-white/50 mb-1">Email</div>
+            <div class="text-xs font-semibold text-white">hello@gawa.co</div>
+          </div>
+          <div class="rounded-xl p-3"
+               style="background-color: rgba(0,0,138,0.6); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.1);">
+            <div class="text-xs text-white/50 mb-1">Response Time</div>
+            <div class="text-xs font-semibold text-white">Within 24 hours</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════════
+     8. FOOTER
+══════════════════════════════════════════════════ -->
+<footer style="background-color: #000110; border-top: 1px solid rgba(255,255,255,0.06);" class="pt-16 pb-8">
+  <div class="max-w-7xl mx-auto px-6 lg:px-8">
+
+    <div class="grid md:grid-cols-4 gap-10 mb-14">
+
+      <!-- Brand col -->
+      <div class="md:col-span-1 space-y-4">
+        <div class="flex items-center gap-2">
+          <div style="background-color: var(--primary); border-radius: 6px;"
+               class="w-8 h-8 flex items-center justify-center">
+            <svg width="18" height="18" viewBox="0 0 18 18" fill="none">
+              <path d="M3 15 L9 3 L15 15" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M5.5 10.5 H12.5" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="text-white font-bold text-lg tracking-tight">Gawa</span>
+        </div>
+        <p class="text-sm text-white/50" style="line-height: 1.7;">
+          Empowering brands through creative digital solutions that drive real results.
+        </p>
+        <div class="flex gap-3">
+          <a href="#" class="w-8 h-8 rounded-lg flex items-center justify-center focus-visible:outline-white focus-visible:outline-2"
+             style="background-color: rgba(255,255,255,0.07); transition: background-color 0.2s ease;"
+             onmouseover="this.style.backgroundColor='rgba(0,0,138,0.5)'"
+             onmouseout="this.style.backgroundColor='rgba(255,255,255,0.07)'"
+             aria-label="Facebook">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <path d="M9 2H7C6.4 2 6 2.4 6 3V5H4V7H6V12H8V7H10L10.5 5H8V3.5C8 3.2 8.2 3 8.5 3H10V2H9Z" fill="white" opacity="0.7"/>
+            </svg>
+          </a>
+          <a href="#" class="w-8 h-8 rounded-lg flex items-center justify-center focus-visible:outline-white focus-visible:outline-2"
+             style="background-color: rgba(255,255,255,0.07); transition: background-color 0.2s ease;"
+             onmouseover="this.style.backgroundColor='rgba(0,0,138,0.5)'"
+             onmouseout="this.style.backgroundColor='rgba(255,255,255,0.07)'"
+             aria-label="Instagram">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <rect x="2" y="2" width="10" height="10" rx="3" stroke="white" stroke-width="1.4" opacity="0.7"/>
+              <circle cx="7" cy="7" r="2.5" stroke="white" stroke-width="1.4" opacity="0.7"/>
+              <circle cx="10.2" cy="3.8" r="0.8" fill="white" opacity="0.7"/>
+            </svg>
+          </a>
+          <a href="#" class="w-8 h-8 rounded-lg flex items-center justify-center focus-visible:outline-white focus-visible:outline-2"
+             style="background-color: rgba(255,255,255,0.07); transition: background-color 0.2s ease;"
+             onmouseover="this.style.backgroundColor='rgba(0,0,138,0.5)'"
+             onmouseout="this.style.backgroundColor='rgba(255,255,255,0.07)'"
+             aria-label="LinkedIn">
+            <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+              <rect x="2" y="2" width="10" height="10" rx="2" stroke="white" stroke-width="1.4" opacity="0.7"/>
+              <path d="M4.5 6V10M4.5 4.5V5M7 10V7.5C7 6.7 7.7 6 8.5 6C9.3 6 10 6.7 10 7.5V10M7 6V10" stroke="white" stroke-width="1.3" stroke-linecap="round" opacity="0.7"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Links col 1 -->
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-widest text-white/40 mb-4">Company</div>
+        <ul class="space-y-2.5">
+          <li><a href="#" class="text-sm text-white/60 hover:text-white transition-colors duration-200">About Us</a></li>
+          <li><a href="#" class="text-sm text-white/60 hover:text-white transition-colors duration-200">Our Team</a></li>
+          <li><a href="#" class="text-sm text-white/60 hover:text-white transition-colors duration-200">Portfolio</a></li>
+          <li><a href="#" class="text-sm text-white/60 hover:text-white transition-colors duration-200">Careers</a></li>
+        </ul>
+      </div>
+
+      <!-- Links col 2 -->
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-widest text-white/40 mb-4">Services</div>
+        <ul class="space-y-2.5">
+          <li><a href="#" class="text-sm text-white/60 hover:text-white transition-colors duration-200">Web Design</a></li>
+          <li><a href="#" class="text-sm text-white/60 hover:text-white transition-colors duration-200">Web Development</a></li>
+          <li><a href="#" class="text-sm text-white/60 hover:text-white transition-colors duration-200">UI Design</a></li>
+          <li><a href="#" class="text-sm text-white/60 hover:text-white transition-colors duration-200">Social Media</a></li>
+          <li><a href="#" class="text-sm text-white/60 hover:text-white transition-colors duration-200">Branding</a></li>
+        </ul>
+      </div>
+
+      <!-- Links col 3 -->
+      <div>
+        <div class="text-xs font-semibold uppercase tracking-widest text-white/40 mb-4">Contact</div>
+        <ul class="space-y-2.5">
+          <li><a href="mailto:hello@gawa.co" class="text-sm text-white/60 hover:text-white transition-colors duration-200">hello@gawa.co</a></li>
+          <li><a href="#" class="text-sm text-white/60 hover:text-white transition-colors duration-200">+63 912 345 6789</a></li>
+          <li><span class="text-sm text-white/60">Manila, Philippines</span></li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Bottom bar -->
+    <div style="border-top: 1px solid rgba(255,255,255,0.06);" class="pt-8 flex flex-col sm:flex-row justify-between items-center gap-4">
+      <div class="text-xs text-white/30">© 2026 Gawa Web Solutions. All rights reserved.</div>
+      <div class="flex gap-6">
+        <a href="#" class="text-xs text-white/30 hover:text-white/60 transition-colors duration-200">Privacy Policy</a>
+        <a href="#" class="text-xs text-white/30 hover:text-white/60 transition-colors duration-200">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+
+<!-- ═══════════════════════════════════════════════
+     JS
+══════════════════════════════════════════════════ -->
+<script>
+  /* ══════════════════════════════
+     1. CUSTOM CURSOR
+  ══════════════════════════════ */
+  const cursorDot  = document.getElementById('cursor-dot');
+  const cursorRing = document.getElementById('cursor-ring');
+
+  if (window.matchMedia('(pointer: fine)').matches) {
+    let mouseX = 0, mouseY = 0;
+    let ringX  = 0, ringY  = 0;
+
+    document.addEventListener('mousemove', e => {
+      mouseX = e.clientX;
+      mouseY = e.clientY;
+      cursorDot.style.transform = `translate(${mouseX}px, ${mouseY}px) translate(-50%, -50%)`;
+    });
+
+    // Ring follows with lag via rAF lerp
+    (function animateRing() {
+      ringX += (mouseX - ringX) * 0.12;
+      ringY += (mouseY - ringY) * 0.12;
+      cursorRing.style.transform = `translate(${ringX}px, ${ringY}px) translate(-50%, -50%)`;
+      requestAnimationFrame(animateRing);
+    })();
+
+    // Grow cursor on interactive elements
+    const interactives = 'a, button, [role="button"], input, textarea, .card-lift, .service-tab';
+    document.addEventListener('mouseover', e => {
+      if (e.target.closest(interactives)) document.body.classList.add('cursor-hover');
+    });
+    document.addEventListener('mouseout', e => {
+      if (e.target.closest(interactives)) document.body.classList.remove('cursor-hover');
+    });
+
+    // Hide when leaving window
+    document.addEventListener('mouseleave', () => {
+      cursorDot.style.opacity  = '0';
+      cursorRing.style.opacity = '0';
+    });
+    document.addEventListener('mouseenter', () => {
+      cursorDot.style.opacity  = '1';
+      cursorRing.style.opacity = '1';
+    });
+  }
+
+  /* ══════════════════════════════
+     2. HERO CANVAS PARTICLES
+  ══════════════════════════════ */
+  (function initParticles() {
+    const canvas  = document.getElementById('hero-canvas');
+    const section = document.getElementById('hero-section');
+    if (!canvas || !section) return;
+
+    const ctx = canvas.getContext('2d');
+    let w, h, particles = [];
+
+    function resize() {
+      w = canvas.width  = section.offsetWidth;
+      h = canvas.height = section.offsetHeight;
+    }
+    resize();
+    window.addEventListener('resize', resize);
+
+    const COUNT = 60;
+    for (let i = 0; i < COUNT; i++) {
+      particles.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 1.8 + 0.4,
+        dx: (Math.random() - 0.5) * 0.35,
+        dy: (Math.random() - 0.5) * 0.35,
+        opacity: Math.random() * 0.5 + 0.1,
+        pulse: Math.random() * Math.PI * 2,
+        pulseSpeed: (Math.random() * 0.01) + 0.005,
+      });
+    }
+
+    function drawParticles() {
+      ctx.clearRect(0, 0, w, h);
+      particles.forEach(p => {
+        p.pulse += p.pulseSpeed;
+        const alpha = p.opacity * (0.6 + 0.4 * Math.sin(p.pulse));
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = `rgba(107, 119, 255, ${alpha})`;
+        ctx.fill();
+
+        p.x += p.dx;
+        p.y += p.dy;
+        if (p.x < 0) p.x = w;
+        if (p.x > w) p.x = 0;
+        if (p.y < 0) p.y = h;
+        if (p.y > h) p.y = 0;
+      });
+      requestAnimationFrame(drawParticles);
+    }
+    drawParticles();
+  })();
+
+  /* ══════════════════════════════
+     3. HERO PARALLAX ON MOUSE
+  ══════════════════════════════ */
+  (function initParallax() {
+    const hero    = document.getElementById('hero-section');
+    const imgWrap = document.getElementById('hero-img-wrap');
+    if (!hero || !imgWrap) return;
+
+    let targetX = 0, targetY = 0, currentX = 0, currentY = 0;
+
+    hero.addEventListener('mousemove', e => {
+      const rect = hero.getBoundingClientRect();
+      const cx = rect.left + rect.width  / 2;
+      const cy = rect.top  + rect.height / 2;
+      targetX = (e.clientX - cx) / rect.width  * 18;
+      targetY = (e.clientY - cy) / rect.height * 12;
+    });
+
+    hero.addEventListener('mouseleave', () => { targetX = 0; targetY = 0; });
+
+    (function animateParallax() {
+      currentX += (targetX - currentX) * 0.06;
+      currentY += (targetY - currentY) * 0.06;
+      imgWrap.style.transform = `translate(${currentX}px, ${currentY}px)`;
+      requestAnimationFrame(animateParallax);
+    })();
+  })();
+
+  /* ══════════════════════════════
+     4. SCROLL REVEAL
+  ══════════════════════════════ */
+  (function initReveal() {
+    const els = document.querySelectorAll('[data-reveal]');
+    const io  = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('revealed');
+          io.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    els.forEach(el => io.observe(el));
+  })();
+
+  /* ══════════════════════════════
+     5. CARD 3D TILT
+  ══════════════════════════════ */
+  (function initTilt() {
+    if (!window.matchMedia('(pointer: fine)').matches) return;
+    document.querySelectorAll('.card-lift').forEach(card => {
+      card.style.transformStyle = 'preserve-3d';
+      card.style.perspective    = '600px';
+
+      card.addEventListener('mousemove', e => {
+        const rect = card.getBoundingClientRect();
+        const cx = rect.left + rect.width  / 2;
+        const cy = rect.top  + rect.height / 2;
+        const rx =  (e.clientY - cy) / rect.height * -10;
+        const ry =  (e.clientX - cx) / rect.width  *  10;
+        card.style.transform = `perspective(600px) rotateX(${rx}deg) rotateY(${ry}deg) translateY(-4px)`;
+      });
+      card.addEventListener('mouseleave', () => {
+        card.style.transform = '';
+      });
+    });
+  })();
+
+  /* ─── Service tab switcher ─── */
+  const serviceData = {
+    'web-design': {
+      img: 'https://images.unsplash.com/photo-1613909207039-6b173b755cc1?w=800&q=80&auto=format&fit=crop',
+      title: 'Web Design',
+      desc: 'We create stunning, responsive web designs that captivate your audience from the first click. Our design process is rooted in strategy — every layout, color, and interaction serves your business goals.',
+    },
+    'web-dev': {
+      img: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?w=800&q=80&auto=format&fit=crop',
+      title: 'Web Development',
+      desc: 'Fast, secure, and scalable web applications built for performance. We use modern frameworks and best practices to ensure your site loads fast and handles growth effortlessly.',
+    },
+    'ui-design': {
+      img: 'https://images.unsplash.com/photo-1581291518857-4e27b48ff24e?w=800&q=80&auto=format&fit=crop',
+      title: 'UI Design',
+      desc: 'Intuitive interfaces that delight users and drive engagement. We design every screen with the user journey in mind — reducing friction and increasing conversions.',
+    },
+    'social': {
+      img: 'https://images.unsplash.com/photo-1512941937669-90a1b58e7e9c?w=800&q=80&auto=format&fit=crop',
+      title: 'Social Media Management',
+      desc: 'Strategic content and community management that builds your brand presence and converts followers into loyal customers across all major platforms.',
+    },
+    'branding': {
+      img: 'https://images.unsplash.com/photo-1561070791-2526d30994b5?w=800&q=80&auto=format&fit=crop',
+      title: 'Branding',
+      desc: 'Distinctive brand identities that resonate and remain memorable. From logos to full brand systems, we craft identities that tell your story and stand out in the market.',
+    },
+  };
+
+  function setTab(btn, key) {
+    document.querySelectorAll('.service-tab').forEach(t => {
+      t.classList.remove('active');
+      t.style.color = 'var(--foreground)';
+    });
+    btn.classList.add('active');
+    btn.style.color = '';
+    const data = serviceData[key];
+    document.getElementById('service-img').src = data.img;
+    document.getElementById('service-desc').innerHTML = `
+      <h3 class="font-bold text-lg mb-2" style="color: var(--foreground);">${data.title}</h3>
+      <p style="color: rgba(38,29,48,0.65); line-height: 1.7; font-size: 0.9rem;">${data.desc}</p>
+    `;
+  }
+
+  /* ─── Hamburger menu ─── */
+  const hamburgerBtn  = document.getElementById('hamburger-btn');
+  const mobileMenu    = document.getElementById('mobile-menu');
+  const hamburgerIcon = document.getElementById('hamburger-icon');
+  const closeIcon     = document.getElementById('close-icon');
+  let menuOpen = false;
+
+  function openMenu() {
+    menuOpen = true;
+    mobileMenu.classList.add('open');
+    hamburgerIcon.classList.add('hidden-icon');
+    closeIcon.classList.remove('hidden-icon');
+    hamburgerBtn.setAttribute('aria-expanded', 'true');
+    hamburgerBtn.setAttribute('aria-label', 'Close menu');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeMenu() {
+    menuOpen = false;
+    mobileMenu.classList.remove('open');
+    hamburgerIcon.classList.remove('hidden-icon');
+    closeIcon.classList.add('hidden-icon');
+    hamburgerBtn.setAttribute('aria-expanded', 'false');
+    hamburgerBtn.setAttribute('aria-label', 'Open menu');
+    document.body.style.overflow = '';
+  }
+
+  hamburgerBtn.addEventListener('click', () => {
+    menuOpen ? closeMenu() : openMenu();
+  });
+
+  // Close when any mobile nav link is clicked
+  document.querySelectorAll('[data-mobile-link]').forEach(link => {
+    link.addEventListener('click', () => {
+      if (menuOpen) closeMenu();
+    });
+  });
+
+  // Close on Escape key
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && menuOpen) closeMenu();
+  });
+
+  // Close if viewport resizes to desktop
+  window.addEventListener('resize', () => {
+    if (window.innerWidth >= 768 && menuOpen) closeMenu();
+  });
+</script>
+
+</body>
+</html>
